@@ -1,3 +1,4 @@
+
 #include <stdlib.h>
 #include <string.h>
 #include "store.h"
@@ -11,8 +12,10 @@ void store_init(store_t *st)
 static node_t *node_create(session_t *s)
 {
 	node_t *n = (node_t *)malloc(sizeof(*n));
+
 	if (!n)
 		return NULL;
+
 	n->sess = s;
 	n->next = NULL;
 	return n;
@@ -22,18 +25,39 @@ int store_add(store_t *st, session_t *s)
 {
 	node_t *n, *cur;
 
-	if (!st || !s || !s->id)
+	if (!s)
 		return 0;
+
+	if (!st) {
+		session_destroy(s);
+		return 0;
+	}
 
 	cur = st->head;
 	while (cur) {
-		if (cur->sess && cur->sess->id && strcmp(cur->sess->id, s->id) == 0)
+		if (cur->sess == s)
 			return 0;
+		cur = cur->next;
+	}
+
+	if (!s->id) {
+		session_destroy(s);
+		return 0;
+	}
+
+	cur = st->head;
+	while (cur) {
+		if (cur->sess && cur->sess->id &&
+		    strcmp(cur->sess->id, s->id) == 0) {
+			session_destroy(s);
+			return 0;
+		}
 		cur = cur->next;
 	}
 
 	n = node_create(s);
 	if (!n) {
+		session_destroy(s);
 		return 0;
 	}
 
@@ -51,7 +75,8 @@ session_t *store_get(store_t *st, const char *id)
 
 	cur = st->head;
 	while (cur) {
-		if (cur->sess && cur->sess->id && strcmp(cur->sess->id, id) == 0)
+		if (cur->sess && cur->sess->id &&
+		    strcmp(cur->sess->id, id) == 0)
 			return cur->sess;
 		cur = cur->next;
 	}
@@ -69,7 +94,8 @@ int store_delete(store_t *st, const char *id, session_t **out)
 	cur = st->head;
 
 	while (cur) {
-		if (cur->sess && cur->sess->id && strcmp(cur->sess->id, id) == 0) {
+		if (cur->sess && cur->sess->id &&
+		    strcmp(cur->sess->id, id) == 0) {
 			if (prev)
 				prev->next = cur->next;
 			else
@@ -101,10 +127,10 @@ void store_destroy(store_t *st)
 		next = cur->next;
 
 		session_destroy(cur->sess);
-
 		free(cur);
 
 		cur = next;
 	}
 	st->head = NULL;
 }
+
