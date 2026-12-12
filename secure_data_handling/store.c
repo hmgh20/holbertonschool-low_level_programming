@@ -122,20 +122,21 @@ int store_delete(store_t *st, const char *id, session_t **out)
 
 void store_destroy(store_t *st)
 {
-	node_t *cur, *next;
+	node_t *cur;
 
 	if (!st)
 		return;
 
-	cur = st->head;
-	while (cur) {
-		next = cur->next;
+	while (st->head) {
+		cur = st->head;
+		st->head = cur->next;
 
-		session_destroy(cur->sess);
+		if (cur->sess)
+			session_destroy(cur->sess);
+
 		free(cur);
-
-		cur = next;
 	}
+
 	st->head = NULL;
 }
 
