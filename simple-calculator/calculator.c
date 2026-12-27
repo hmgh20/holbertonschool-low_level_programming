@@ -44,7 +44,28 @@ int main(void)
     		printf("B: ");
     		scanf("%d", &b);
     		printf("Result: %d\n", a - b);
-		}			
+		}	
+		else if (choice == 3)
+                {
+                printf("A: ");
+                scanf("%d", &a);
+                printf("B: ");
+                scanf("%d", &b);
+                printf("Result: %d\n", a * b);
+                }
+		else if (choice == 4)
+                {
+                printf("A: ");
+                scanf("%d", &a);
+                printf("B: ");
+                scanf("%d", &b);
+		if(b == 0 )
+		{
+		printf("Error: division by zero");
+		}
+		else
+                printf("Result: %d\n", a / b);
+                }		
 		else if (choice < 0 || choice > 4)
 		{
 			printf("Invalid choice");
